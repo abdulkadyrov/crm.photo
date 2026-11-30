@@ -3,6 +3,7 @@ import hashlib, json, math, re, secrets, time
 import parent_mutations
 import studio_public_catalog
 import public_directory
+import public_schools
 import studio_analytics
 from datetime import datetime, timezone
 from urllib.parse import urlparse
@@ -19,6 +20,7 @@ def initialize(c):
 
 def route(r,c,u,path,a):
     fail, ident, text = a.fail, a.identifier, a.text
+    if path.startswith('/public/schools/'):return public_schools.route(r,c,path,a)
     if path=='/public/directory':return public_directory.route(r,c,a)
     if path=='/public/catalog':
         fail(r.method!='GET',405,'Метод не поддерживается')
