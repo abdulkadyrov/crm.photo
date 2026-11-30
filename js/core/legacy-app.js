@@ -13349,11 +13349,15 @@ function publicOrderedServices(items = state.data.catalog) {
 }
 
 function serviceIsCatalogVisible(item) {
-  return !(item?.systemTemplate && item?.childTemplate && item?.enabled === false);
+  return !serviceIsHidden(item) && !(item?.systemTemplate && item?.childTemplate && item?.enabled === false);
+}
+
+function serviceIsHidden(item) {
+  return item?.catalogHidden === true || ["kindergarten-video-dragon-flight", "kindergarten-video-fairytale-princess", "kindergarten-video-original-superhero"].includes(item?.id);
 }
 
 function servicesForAdminView() {
-  const filtered = state.data.catalog.filter(serviceMatchesCategoryFilter);
+  const filtered = state.data.catalog.filter(item => !serviceIsHidden(item) && serviceMatchesCategoryFilter(item));
   if (state.serviceSort === "alpha") return alphabeticalServices(filtered);
   if (state.serviceSort === "category") return categoryOrderedServices(filtered);
   return manualOrderedServices(filtered);
@@ -13369,6 +13373,7 @@ function isServicePopular(item) {
 }
 
 function serviceCategory(item) {
+  if (["kindergarten-video-interview", "school-photo-interview-seedance"].includes(item?.id)) return "Интервью";
   return String(item?.category || "").trim();
 }
 
@@ -13382,8 +13387,8 @@ function serviceCategoryLabel(itemOrCategory) {
 }
 
 function serviceCategoryOptions({ includeDefaults = true } = {}) {
-  const values = new Set(includeDefaults ? serviceCategorySettings().categories : []);
-  state.data.catalog.forEach((item) => {
+  const values = new Set((includeDefaults ? serviceCategorySettings().categories : []).filter(category => category !== "ИИ-видео"));
+  state.data.catalog.filter(item => !serviceIsHidden(item)).forEach((item) => {
     const category = serviceCategory(item);
     if (category) values.add(category);
   });
